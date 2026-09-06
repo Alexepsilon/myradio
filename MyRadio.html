@@ -369,7 +369,7 @@ function play(s){
   nowT.textContent = s.name; nowS.textContent="Connecting…"; nowS.className="s";
   site.hidden=!s.homepage; site.href=s.homepage||"#";
   document.title = s.name+" · My Radio";
-  audio.src = s.url; audio.play().catch(err=>{ nowS.textContent="Could not play: "+err.message; nowS.className="s err"; });
+  audio.src = s.url; audio.play().catch(err=>{ if (err.name==="AbortError") return; nowS.textContent="Could not play: "+err.message; nowS.className="s err"; });
   playBtn.disabled=false; playBtn.textContent="⏸";
   recent = [s, ...recent.filter(x=>x.id!==s.id)].slice(0,30); save("recent",recent); save("last",s);
   if (!s.curated) fetch("https://"+HOSTS[hostIdx]+"/json/url/"+s.id).catch(()=>{});
