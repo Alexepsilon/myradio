@@ -1,0 +1,18 @@
+<div id="camBox" hidden><video id="cam" muted playsinline></video><div id="camLabel">starting…</div></div>
+<div id="help" hidden>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Gesture guide</b><button class="small" id="helpClose">Close</button></div>
+    <h3>Modes</h3>
+    <p style="color:var(--muted);font-size:14px;margin:0">The mode box in the player decides what “next”, “previous” and “random” pick from. “Category” means the group in the Curated picks tab, or the country in the other tabs. Every gesture below respects the active mode.</p>
+    <h3>Touch (phone or touchscreen)</h3>
+    <table><tr><td>Swipe left on the player bar</td><td>Next</td></tr><tr><td>Swipe right on the player bar</td><td>Previous</td></tr><tr><td>Swipe up on the player bar</td><td>Random</td></tr></table>
+    <h3>Motion (phone, press 📳 Motion)</h3>
+    <table><tr><td>Shake the phone</td><td>Random station</td></tr><tr><td>Tilt right, then back upright</td><td>Next</td></tr><tr><td>Tilt left, then back upright</td><td>Previous</td></tr></table>
+    <p style="color:var(--muted);font-size:13px">Hold the phone upright in portrait. On iPhone the browser asks for motion permission once. Needs the https link, not the downloaded file.</p>
+    <h3>Camera (press 📷 Camera)</h3>
+    <table><tr><td>Wave hand right → left</td><td>Next</td></tr><tr><td>Wave hand left → right</td><td>Previous</td></tr><tr><td>Hold open palm still, 1 s</td><td>Play / pause</td></tr><tr><td>Hold closed fist, 1 s</td><td>Random station</td></tr><tr><td>Hold thumbs up, 1 s</td><td>Favourite current station</td></tr></table>
+    <p style="color:var(--muted);font-size:13px">Runs Google's hand-tracking model in your browser. Nothing is uploaded. Keep your hand about arm's length from the camera in decent light. Uses CPU/GPU while on, so switch it off when not needed.</p>
+    <h3>Keyboard</h3>
+    <table><tr><td>Space</td><td>Play / pause</td></tr><tr><td>← →</td><td>Previous / next</td></tr><tr><td>R</td><td>Random</td></tr><tr><td>F</td><td>Favourite current station</td></tr><tr><td>↑ ↓</td><td>Volume</td></tr></table>
+  </div>
+</div>

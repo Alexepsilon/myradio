@@ -1,0 +1,12 @@
+  .small.on{color:var(--bg);background:var(--accent);border-color:var(--accent);font-weight:600}
+  footer{touch-action:none;user-select:none}
+  .gest{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  #camBox{position:fixed;right:16px;bottom:90px;width:160px;background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden;z-index:5;box-shadow:0 6px 24px #0008}
+  #camBox video{width:100%;display:block;transform:scaleX(-1)}
+  #camLabel{position:absolute;left:0;right:0;bottom:0;background:#000a;color:var(--accent);font-size:11px;padding:3px 6px;text-align:center;min-height:18px}
+  #help{position:fixed;inset:0;background:#0b0d12ee;z-index:8;overflow:auto;padding:30px 24px 120px}
+  #help .box{max-width:640px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px}
+  #help h3{margin:18px 0 6px;color:var(--accent);font-size:14px;text-transform:uppercase;letter-spacing:1px}
+  #help table{border-collapse:collapse;width:100%} #help td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top} #help td:first-child{white-space:nowrap;color:var(--muted);width:38%}
+  #toast{font-size:17px;padding:11px 20px}
+  @media (max-width:640px){ main{padding-bottom:270px} #camBox{bottom:215px;width:120px} .gest{flex:1 1 100%;flex-wrap:nowrap} #mode{flex:1 1 0;min-width:0;max-width:none} .gest .small{padding:8px 9px;white-space:nowrap} }

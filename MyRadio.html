@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Radio</title>
+<meta name="theme-color" content="#0b0d12">
+<meta name="description" content="Free web radio player: dance, electronic and every other style from stations around the world.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d12'/%3E%3Ccircle cx='32' cy='40' r='6' fill='%2335e0b0'/%3E%3Cpath d='M19 38a13 13 0 0 1 26 0M10 38a22 22 0 0 1 44 0' fill='none' stroke='%2335e0b0' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg:#0b0d12; --panel:#141821; --panel2:#1b2130; --line:#262d3d;
@@ -65,29 +68,71 @@
   a.site{color:var(--muted);font-size:12px;text-decoration:none} a.site:hover{color:var(--accent)}
   .small{background:none;border:1px solid var(--line);color:var(--muted);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px}
   .small:hover{color:var(--text);border-color:var(--accent2)}
+  .badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:600;color:var(--bg);background:#f0b429;vertical-align:middle}
+
+  /* ---- v1.2 ---- */
+  [hidden]{display:none!important}
+  html{scrollbar-color:var(--line) transparent}
+  body{background:radial-gradient(1100px 420px at 15% -8%,#16243b 0%,transparent 62%) fixed,var(--bg)}
+  nav{position:sticky;top:0;z-index:4;background:#0b0d12f2;backdrop-filter:blur(8px);overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar,.row::-webkit-scrollbar{display:none}
+  nav .tab{white-space:nowrap;flex:0 0 auto}
+  .row{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);padding-right:30px}
+  .card{transition:border-color .15s,background .15s,transform .15s}
+  .card:hover{transform:translateY(-1px)}
+  .card.active{box-shadow:0 0 0 1px var(--accent),0 8px 26px #35e0b01f}
+  .card.failed{opacity:.5} .card.failed .sub::after{content:"  ·  ⚠ not responding";color:var(--danger)}
+  .acts{top:2px;right:2px} .fav,.hide{padding:6px 8px;cursor:pointer}
+  .btn{background:linear-gradient(135deg,var(--accent),#2bb8e6);box-shadow:0 4px 16px #35e0b033}
+  .btn:disabled{background:var(--line);box-shadow:none}
+  .ctl{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .ib{width:38px;height:38px;flex:0 0 38px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;display:grid;place-items:center;font-size:15px;line-height:1}
+  .ib:hover{border-color:var(--accent2)} .ib:disabled{opacity:.35;cursor:default}
+  .ib svg{width:17px;height:17px;fill:currentColor}
+  .ib.on{color:var(--star);border-color:var(--star)}
+  .now{display:flex;gap:12px;align-items:center} .now .tx{min-width:0;flex:1}
+  #nowLogo{width:44px;height:44px;flex:0 0 44px}
+  .tools{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  footer select{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:8px;border-radius:8px;font-size:12.5px;max-width:170px}
+  #toast{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);background:#10131bf5;border:1px solid var(--accent);color:var(--text);padding:9px 16px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw;text-align:center}
+  #toast.show{opacity:1}
+  @media (max-width:640px){
+    header{padding:14px 14px 4px} header p{display:none}
+    nav{padding:4px 6px 0} nav .tab{padding:9px 12px}
+    .rows{padding:8px 0 0 14px;gap:6px} .row .lbl{display:none}
+    .bar{padding:8px 14px 4px} main{padding:8px 14px 200px}
+    footer{padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:10px}
+    .vol,#nowLogo{display:none}
+    .now{flex:1 1 120px} .tools{flex:1 1 100%;justify-content:space-between}
+    #toast{bottom:150px}
+  }
+  @media (pointer:coarse){
+    header p{display:none}
+    .fav{font-size:20px;padding:8px 10px} .hide{font-size:15px;padding:8px 11px} .meta{padding-right:50px}
+    .chip{padding:7px 13px}
+  }
   .small.on{color:var(--bg);background:var(--accent);border-color:var(--accent);font-weight:600}
   footer{touch-action:none;user-select:none}
-  footer select{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:6px 8px;border-radius:6px;font-size:12.5px}
   .gest{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   #camBox{position:fixed;right:16px;bottom:90px;width:160px;background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden;z-index:5;box-shadow:0 6px 24px #0008}
   #camBox video{width:100%;display:block;transform:scaleX(-1)}
   #camLabel{position:absolute;left:0;right:0;bottom:0;background:#000a;color:var(--accent);font-size:11px;padding:3px 6px;text-align:center;min-height:18px}
-  #toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#10131bf2;border:1px solid var(--accent);color:var(--text);padding:12px 22px;border-radius:12px;font-size:20px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
-  #toast.show{opacity:1}
   #help{position:fixed;inset:0;background:#0b0d12ee;z-index:8;overflow:auto;padding:30px 24px 120px}
   #help .box{max-width:640px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px}
   #help h3{margin:18px 0 6px;color:var(--accent);font-size:14px;text-transform:uppercase;letter-spacing:1px}
   #help table{border-collapse:collapse;width:100%} #help td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top} #help td:first-child{white-space:nowrap;color:var(--muted);width:38%}
+  #toast{font-size:17px;padding:11px 20px}
+  @media (max-width:640px){ main{padding-bottom:270px} #camBox{bottom:215px;width:120px} .gest{flex:1 1 100%;flex-wrap:nowrap} #mode{flex:1 1 0;min-width:0;max-width:none} .gest .small{padding:8px 9px;white-space:nowrap} }
 </style>
 </head>
 <body>
 <header>
   <h1>My <span>Radio</span> <small style="font-size:13px;color:var(--muted);font-weight:400">· gesture edition</small></h1>
-  <p>Space = play/pause · ↑↓ volume · ← → previous/next · R = random · swipe, shake, tilt or wave at the camera (see ?)</p>
+  <p>Space play/pause · ← → previous/next · R random · F favourite · swipe, shake, tilt or wave at the camera (see ?)</p>
 </header>
 <nav>
   <div class="tab on" data-t="browse">Browse</div>
-  <div class="tab" data-t="lv">Curated Latvia</div>
+  <div class="tab" data-t="lv">Curated picks</div>
   <div class="tab" data-t="fav">★ Favourites</div>
   <div class="tab" data-t="recent">Recent</div>
 </nav>
@@ -97,17 +142,35 @@
   <div class="row"><span class="lbl">Style</span><div id="styles" style="display:contents"></div></div>
 </div>
 <div class="bar" id="browseBar">
-  <input id="q" type="search" placeholder="Search station name… (Enter)" autocomplete="off">
+  <input id="q" type="search" placeholder="Search by name or genre…" autocomplete="off">
   <select id="sort"><option value="votes">Most popular</option><option value="clickcount">Most listened</option><option value="bitrate">Best quality</option><option value="name">Name A–Z</option></select>
   <span class="info" id="info"></span>
   <button class="small" id="clearHidden" hidden>Unhide stations</button>
 </div>
+<div class="bar" id="favBar" hidden>
+  <span class="info" id="favInfo"></span>
+  <button class="small" id="favExport">⬇ Export favourites</button>
+  <button class="small" id="favImport">⬆ Import favourites</button>
+  <button class="small" id="favRestore" hidden>↺ Restore previous favourites</button>
+  <input id="favFile" type="file" accept="application/json,.json" hidden>
+</div>
 <main id="list"></main>
 <footer>
-  <button class="btn" id="play" disabled>▶</button>
-  <div class="now"><div class="t" id="nowT">Nothing playing</div><div class="s" id="nowS">Pick a station</div></div>
-  <a class="site" id="site" href="#" target="_blank" rel="noopener" hidden>Website ↗</a>
-  <div class="vol">🔊 <input id="vol" type="range" min="0" max="1" step="0.02" value="0.8"><span id="volv">80%</span></div>
+  <div class="ctl">
+    <button class="ib" id="prev" title="Previous station (←)" aria-label="Previous station"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM20 5v14L9.5 12z"/></svg></button>
+    <button class="btn" id="play" disabled aria-label="Play or pause">▶</button>
+    <button class="ib" id="next" title="Next station (→)" aria-label="Next station"><svg viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM4 5v14l10.5-7z"/></svg></button>
+  </div>
+  <div class="now"><div class="logo" id="nowLogo" hidden></div><div class="tx"><div class="t" id="nowT">Nothing playing</div><div class="s" id="nowS">Pick a station</div></div></div>
+  <div class="tools">
+    <button class="ib" id="rnd" title="Random station from this list (R)" aria-label="Random station">🎲</button>
+    <button class="ib" id="favNow" title="Favourite the current station (F)" aria-label="Favourite current station" disabled>★</button>
+    <button class="ib" id="share" title="Share a link to the current station" aria-label="Share current station" disabled><svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.6a3 3 0 0 0 0-1.2l6.7-3.6A3 3 0 1 0 15 7c0 .2 0 .4.1.6L8.4 11.2a3 3 0 1 0 0 3.6l6.7 3.6A3 3 0 1 0 18 16z"/></svg></button>
+    <select id="sleep" title="Sleep timer" aria-label="Sleep timer">
+      <option value="0">Sleep timer: off</option><option value="15">Stop in 15 min</option><option value="30">Stop in 30 min</option><option value="60">Stop in 1 hour</option><option value="90">Stop in 1.5 hours</option>
+    </select>
+    <a class="site" id="site" href="#" target="_blank" rel="noopener" hidden>Website ↗</a>
+  </div>
   <div class="gest">
     <select id="mode" title="What “next” and “random” pick from">
       <option value="list">Next: in list order</option>
@@ -116,19 +179,19 @@
       <option value="randomGroup">Random: same category</option>
       <option value="randomFav">Random: favourites</option>
     </select>
-    <button class="small" id="rnd" title="Random station (R)">🎲 Random</button>
     <button class="small" id="motionBtn" title="Shake = random, tilt = previous/next">📳 Motion</button>
     <button class="small" id="camBtn" title="Hand gestures via webcam">📷 Camera</button>
     <button class="small" id="helpBtn" title="Gesture guide">?</button>
   </div>
+  <div class="vol">🔊 <input id="vol" type="range" min="0" max="1" step="0.02" value="0.8" aria-label="Volume"><span id="volv">80%</span></div>
 </footer>
+<div id="toast" role="status"></div>
 <div id="camBox" hidden><video id="cam" muted playsinline></video><div id="camLabel">starting…</div></div>
-<div id="toast"></div>
 <div id="help" hidden>
   <div class="box">
     <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Gesture guide</b><button class="small" id="helpClose">Close</button></div>
     <h3>Modes</h3>
-    <p style="color:var(--muted);font-size:14px;margin:0">The mode box in the player decides what “next”, “previous” and “random” pick from. “Category” means the group in the Curated Latvia tab, or the country in the other tabs. Every gesture below respects the active mode.</p>
+    <p style="color:var(--muted);font-size:14px;margin:0">The mode box in the player decides what “next”, “previous” and “random” pick from. “Category” means the group in the Curated picks tab, or the country in the other tabs. Every gesture below respects the active mode.</p>
     <h3>Touch (phone or touchscreen)</h3>
     <table><tr><td>Swipe left on the player bar</td><td>Next</td></tr><tr><td>Swipe right on the player bar</td><td>Previous</td></tr><tr><td>Swipe up on the player bar</td><td>Random</td></tr></table>
     <h3>Motion (phone, press 📳 Motion)</h3>
@@ -138,7 +201,7 @@
     <table><tr><td>Wave hand right → left</td><td>Next</td></tr><tr><td>Wave hand left → right</td><td>Previous</td></tr><tr><td>Hold open palm still, 1 s</td><td>Play / pause</td></tr><tr><td>Hold closed fist, 1 s</td><td>Random station</td></tr><tr><td>Hold thumbs up, 1 s</td><td>Favourite current station</td></tr></table>
     <p style="color:var(--muted);font-size:13px">Runs Google's hand-tracking model in your browser. Nothing is uploaded. Keep your hand about arm's length from the camera in decent light. Uses CPU/GPU while on, so switch it off when not needed.</p>
     <h3>Keyboard</h3>
-    <table><tr><td>Space</td><td>Play / pause</td></tr><tr><td>← →</td><td>Previous / next</td></tr><tr><td>R</td><td>Random</td></tr><tr><td>↑ ↓</td><td>Volume</td></tr></table>
+    <table><tr><td>Space</td><td>Play / pause</td></tr><tr><td>← →</td><td>Previous / next</td></tr><tr><td>R</td><td>Random</td></tr><tr><td>F</td><td>Favourite current station</td></tr><tr><td>↑ ↓</td><td>Volume</td></tr></table>
   </div>
 </div>
 <audio id="a" preload="none"></audio>
@@ -162,29 +225,40 @@ const DN = (()=>{ try { return new Intl.DisplayNames(["en"],{type:"region"}); } 
 const flag = c => c && /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)) : "🏳️";
 const cname = c => { if (!c) return ""; try { return DN ? DN.of(c) : c; } catch { return c; } };
 const regionCountries = r => Object.keys(COUNTRY_COUNTS).filter(c => r==="WORLD" ? true : REGION_OF[c]===r).sort((a,b)=>cname(a).localeCompare(cname(b)));
-async function loadCountries(){
+const FALLBACK_CC = "LV EE LT FI SE NO DK DE NL BE FR GB IE ES PT IT CH AT PL CZ US CA BR MX JP AU";
+// Show the cached country list at once, then refresh it in the background when it is older than a day.
+function countriesFromCache(){
   const c = store("countries",null);
-  if (c && Date.now()-c.t < 24*3600e3) { COUNTRY_COUNTS = c.d; return; }
-  for (const host of HOSTS) {
-    try { const r = await fetch("https://"+host+"/json/countries"); const d = await r.json(); const m = {};
+  if (c && c.d && Object.keys(c.d).length) { COUNTRY_COUNTS = c.d; return Date.now()-c.t < 24*3600e3; }
+  COUNTRY_COUNTS = {}; FALLBACK_CC.split(" ").forEach(x=>COUNTRY_COUNTS[x]=1); return false;
+}
+async function refreshCountries(){
+  for (let n=0;n<HOSTS.length;n++) {
+    try {
+      const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 10000);
+      const r = await fetch("https://"+HOSTS[(hostIdx+n)%HOSTS.length]+"/json/countries",{signal:ctl.signal}); const d = await r.json(); clearTimeout(t); const m = {};
       d.forEach(x=>{ const code=(x.iso_3166_1||"").toUpperCase(); if (/^[A-Z]{2}$/.test(code) && x.stationcount>=1 && REGION_OF[code]) m[code]=x.stationcount; });
-      if (Object.keys(m).length>50) { COUNTRY_COUNTS = m; save("countries",{t:Date.now(),d:m}); return; } } catch {}
+      if (Object.keys(m).length>50) { COUNTRY_COUNTS = m; save("countries",{t:Date.now(),d:m}); return true; }
+    } catch {}
   }
-  // offline fallback: a minimal list so the UI still works
-  COUNTRY_COUNTS = {}; "LV EE LT FI SE NO DK DE NL BE FR GB IE ES PT IT CH AT PL CZ US CA BR MX JP AU".split(" ").forEach(c=>COUNTRY_COUNTS[c]=1);
+  return false;
 }
 const STYLES = [
   ["all","All styles",[]],
   ["edm","EDM",["edm","dance"]],
   ["house","House",["house"]],
+  ["deep","Deep & Minimal",["deep house","minimal","tech house","dub techno"]],
   ["techno","Techno",["techno"]],
-  ["trance","Trance",["trance"]],
-  ["dnb","Drum & Bass",["drum and bass","dnb","drum & bass","jungle"]],
+  ["trance","Trance & Psy",["trance","goa"]],
+  ["hard","Hardstyle",["hardstyle","hardcore","hard dance"]],
+  ["dnb","Drum & Bass",["drum and bass","dnb","drum & bass","jungle","dubstep"]],
   ["electronic","Electronic",["electro"]],
   ["chill","Chill / Lounge",["chillout","lounge","ambient","downtempo","chill"]],
+  ["disco","Disco & Funk",["disco","funk"]],
+  ["retro","80s & 90s",["80s","90s","eurodance"]],
   ["hits","Hits / Pop",["top 40","hits"]],
   ["rock","Rock",["rock"]],
-  ["jazz","Jazz / Soul",["jazz","soul","funk"]],
+  ["jazz","Jazz / Soul",["jazz","soul"]],
   ["hiphop","Hip-hop / R&B",["hip hop","hiphop","rnb","r&b","rap"]],
 ];
 const CURATED_LV = [
@@ -222,33 +296,44 @@ const CURATED_LV = [
   {g:"Chill / Lounge",n:"EHR SuperHits Chillout",d:"European Hit Radio · chillout hits",u:"https://stream.ehrhiti.lv:8000/Stream_81.aac",w:"https://www.ehr.fm"},
   {g:"Chill / Lounge",n:"Radio Talsi · Lounge",d:"Talsi · lounge, 320 kbps",u:"http://kuums.lv:5555/;",w:"http://radio.kuums.lv"},
   {g:"Chill / Lounge",n:"Nordic Chillout Radio",d:"Riga · chillout, downtempo, electronic",u:"https://listen.radioking.com/radio/672094/stream/736489",w:"http://www.nordichilloutradio.com"},
-].map((s,i)=>({id:"lv"+i,name:s.n,url:s.u,homepage:s.w,favicon:"",cc:"LV",tags:s.d,codec:"",bitrate:0,votes:0,clicks:0,group:s.g,curated:true}));
+  {g:"Mixcult · Russia",n:"MixCult Radio",d:"Deep, minimal, dub techno & house · 256 kbps (http)",u:"http://radio.mixcult.net:8000/MixCult_256kbps",w:"https://mixcult.net"},
+  {g:"Mixcult · Russia",n:"MixCult Ambient (Spitzer)",d:"Ambient sub-label channel · 320 kbps (http)",u:"http://spitzer.mixcult.net:8002/MixCult_Ambient_320kbps",w:"https://mixcult.net"},
+].map((s,i)=>({id:"lv"+i,name:s.n,url:s.u,homepage:s.w,favicon:"",cc:s.g.includes("Russia")?"RU":"LV",tags:s.d,codec:"",bitrate:0,votes:0,clicks:0,group:s.g,curated:true}));
 
 /* ---------- API ---------- */
 const SECURE = location.protocol === "https:";
-const HOSTS = ["de1.api.radio-browser.info","de2.api.radio-browser.info","fi1.api.radio-browser.info","nl1.api.radio-browser.info","at1.api.radio-browser.info"];
+const HOME = "https://alexepsilon.github.io/euroradio/EuroRadio.html";   // address used for shared station links
+// Station database mirrors. Start with the known-good pair, then ask the project which mirrors exist today.
+const CORE_HOSTS = ["de1.api.radio-browser.info","de2.api.radio-browser.info"];
+let HOSTS = (()=>{ try { const h = JSON.parse(localStorage.getItem("rbHosts")); if (Array.isArray(h) && h.length) return h; } catch {} return CORE_HOSTS.slice(); })();
+fetch("https://all.api.radio-browser.info/json/servers").then(r=>r.json()).then(d=>{
+  const found = [...new Set(d.map(x=>x.name).filter(x=>/^[a-z0-9.-]+\.radio-browser\.info$/.test(x||"")))];
+  CORE_HOSTS.forEach(h=>{ if (!found.includes(h)) found.push(h); });
+  HOSTS = found; try { localStorage.setItem("rbHosts", JSON.stringify(found)); } catch {}
+}).catch(()=>{});
+const host = () => HOSTS[hostIdx % HOSTS.length];
 let hostIdx = 0;
 const memCache = new Map();
 const PAGE = 60;
 
 function slim(s){ return {id:s.stationuuid,name:(s.name||"").trim(),url:s.url_resolved||s.url,homepage:s.homepage||"",favicon:s.favicon||"",cc:s.countrycode||"",tags:s.tags||"",codec:s.codec||"",bitrate:+s.bitrate||0,votes:+s.votes||0,clicks:+s.clickcount||0}; }
 
-async function api(path){
+async function api(path, persist=true){
   const key = path;
   if (memCache.has(key)) return memCache.get(key);
-  try { const c = JSON.parse(localStorage.getItem("rb:"+key)||"null"); if (c && Date.now()-c.t < 12*3600e3) { memCache.set(key,c.d); return c.d; } } catch{}
+  if (persist) try { const c = JSON.parse(localStorage.getItem("rb:"+key)||"null"); if (c && Date.now()-c.t < 12*3600e3) { memCache.set(key,c.d); return c.d; } } catch{}
   let lastErr;
   for (let n=0;n<HOSTS.length;n++){
     const host = HOSTS[(hostIdx+n)%HOSTS.length];
     try {
       const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 12000);
-      const r = await fetch("https://"+host+path, {signal:ctl.signal, headers:{"User-Agent":"EuroRadio/2.0"}});
+      const r = await fetch("https://"+host+path, {signal:ctl.signal});
       clearTimeout(t);
       if (!r.ok) throw new Error("HTTP "+r.status);
       const d = (await r.json()).map(slim);
       hostIdx = (hostIdx+n)%HOSTS.length;
       memCache.set(key,d);
-      try { if (cacheBytes()>3e6) pruneCache(); localStorage.setItem("rb:"+key, JSON.stringify({t:Date.now(),d})); } catch { pruneCache(); }
+      if (persist) try { if (cacheBytes()>3e6) pruneCache(); localStorage.setItem("rb:"+key, JSON.stringify({t:Date.now(),d})); } catch { pruneCache(); }
       return d;
     } catch(e){ lastErr = e; }
   }
@@ -262,11 +347,15 @@ async function search({cc, region, style, q, sort}){
   const wide = cc==="ALL";
   const base = new URLSearchParams({hidebroken:"true", order: sort==="name"?"name":sort, reverse: sort==="name"?"false":"true", limit: wide ? (region==="WORLD"?"600":"1500") : "1000"});
   if (!wide) base.set("countrycode",cc);
-  if (SECURE) base.set("is_https","true");   // hosted over https: browsers block plain-http streams, so don't list them
   const inRegion = s => region==="WORLD" || REGION_OF[s.cc]===region;
-  if (q) base.set("name",q);
   const tagSets = st[2].length ? st[2] : [null];
-  const lists = await Promise.all(tagSets.map(tag=>{ const p = new URLSearchParams(base); if (tag) p.set("tag",tag); return api("/json/stations/search?"+p.toString()).catch(()=>[]); }));
+  const get = p => api("/json/stations/search?"+p.toString(), !q).catch(()=>[]);     // typed searches are not kept in storage
+  const jobs = tagSets.map(tag=>{ const p = new URLSearchParams(base); if (tag) p.set("tag",tag); if (q) p.set("name",q); return get(p); });
+  if (q) {    // also match the search text against genres, then keep only the chosen style
+    const p = new URLSearchParams(base); p.set("tag",q.toLowerCase());
+    jobs.push(get(p).then(l => st[2].length ? l.filter(x=>st[2].some(t=>x.tags.toLowerCase().includes(t))) : l));
+  }
+  const lists = await Promise.all(jobs);
   const seen = new Set(), byName = new Map(); const out=[];
   for (const l of lists) for (const s of l) {
     if (seen.has(s.id)) continue; seen.add(s.id);
@@ -288,6 +377,8 @@ const save = (k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch{
 let tab = store("tab","browse"), region = store("region","EU"), cc = store("cc","LV"), style = store("style","edm");
 let favs = store("favs2",{}), hidden = store("hidden",{}), recent = store("recent",[]);
 let results = [], shown = PAGE, cur = null, wantPlay=false, loading=false, reqId=0;
+let recentView = null;            // frozen copy of the Recent list while that tab is open, so playing does not reshuffle it
+const failed = new Set();         // stations that did not respond this session
 vol.value = store("vol",0.8); audio.volume=+vol.value; volv.textContent=Math.round(vol.value*100)+"%";
 sortSel.value = store("sort","votes");
 
@@ -304,21 +395,23 @@ function chips(){
   $("#styles").innerHTML = STYLES.map(s=>`<span class="chip${s[0]===style?" on":""}" data-st="${s[0]}">${s[1]}</span>`).join("");
   document.querySelectorAll("[data-rg]").forEach(el=>el.onclick=()=>{region=el.dataset.rg;save("region",region);cc="ALL";save("cc",cc);chips();load();});
   document.querySelectorAll("[data-cc]").forEach(el=>el.onclick=()=>{cc=el.dataset.cc;save("cc",cc);chips();load();});
-  const on = $("#countries .chip.on"); if (on) on.scrollIntoView({block:"nearest",inline:"center"});
   document.querySelectorAll("[data-st]").forEach(el=>el.onclick=()=>{style=el.dataset.st;save("style",style);chips();load();});
   document.querySelectorAll("nav .tab").forEach(t=>t.classList.toggle("on",t.dataset.t===tab));
   const b = tab==="browse"; $("#browseRows").style.display=b?"":"none"; $("#browseBar").style.display=b?"":"none";
+  document.querySelectorAll("#browseRows .chip.on").forEach(on=>{ const row=on.closest(".row"); row.scrollLeft += on.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth-on.offsetWidth)/2; });   // centre the selected chips without moving the page
+  $("#favBar").hidden = tab!=="fav"; $("#favRestore").hidden = !store("favs2_prev",null); if (tab==="fav") $("#favInfo").textContent = Object.keys(favs).length+" favourite"+(Object.keys(favs).length===1?"":"s");
 }
 
 function card(s){
   const c = document.createElement("div");
-  c.className = "card"+(cur&&cur.id===s.id?" active":"")+(hidden[s.id]||(SECURE&&/^http:/i.test(s.url))?" dead":"");
+  const isHttp = SECURE && /^http:/i.test(s.url);
+  c.className = "card"+(cur&&cur.id===s.id?" active":"")+(hidden[s.id]?" dead":"")+(failed.has(s.id)?" failed":"")+(isHttp?" http":"");
   c.dataset.id = s.id;
   const playing = cur&&cur.id===s.id&&!audio.paused;
   const sub = s.curated ? s.tags : [flag(s.cc)+" "+cname(s.cc), s.codec&&s.bitrate?`${s.codec} ${s.bitrate}k`:s.codec, s.votes?`▲ ${s.votes}`:""].filter(Boolean).join(" · ");
-  c.innerHTML = `<div class="logo" style="background:${colorFor(s.name)}">${s.favicon?`<img src="${s.favicon.replace(/"/g,"")}" alt="" loading="lazy" onerror="this.remove()">`:""}<span>${initials(s.name)}</span></div>
-    <div class="meta"><div class="name">${esc(s.name)}${playing?'<span class="eq"><i></i><i></i><i></i></span>':""}</div><div class="sub">${esc(sub)}</div>${s.curated?"":`<div class="tags">${esc(s.tags)}</div>`}</div>
-    <div class="acts"><span class="fav${favs[s.id]?" on":""}" title="Favourite">★</span><span class="hide" title="Hide (dead stream?)">✕</span></div>`;
+  c.innerHTML = `<div class="logo" style="background:${colorFor(s.name)}">${s.favicon&&!(SECURE&&/^http:/i.test(s.favicon))?`<img src="${s.favicon.replace(/"/g,"")}" alt="" loading="lazy" onerror="this.remove()">`:""}<span>${initials(s.name)}</span></div>
+    <div class="meta"><div class="name">${esc(s.name)}${isHttp?'<span class="badge" title="Plain-http stream: opens in a new tab">http ↗</span>':""}${playing?'<span class="eq"><i></i><i></i><i></i></span>':""}</div><div class="sub">${esc(sub)}</div>${s.curated?"":`<div class="tags">${esc(s.tags)}</div>`}</div>
+    <div class="acts"><span class="fav${favs[s.id]?" on":""}" title="Favourite" role="button" aria-label="Favourite">★</span><span class="hide" title="Hide this station" role="button" aria-label="Hide station">✕</span></div>`;
   const img = c.querySelector("img"); if (img) img.onload = ()=>c.querySelector(".logo span").remove();
   c.onclick = e => {
     if (e.target.classList.contains("fav")) toggleFav(s);
@@ -337,12 +430,12 @@ function render(){
     for (const s of CURATED_LV) { if (s.group!==lastG){ lastG=s.group; const h=document.createElement("h2"); h.textContent=s.group; list.appendChild(h); grid=document.createElement("div"); grid.className="grid"; list.appendChild(grid);} grid.appendChild(card(s)); }
     return;
   }
-  if (tab==="fav") items = Object.values(favs);
-  else if (tab==="recent") items = recent;
+  if (tab==="fav") { items = Object.values(favs); $("#favInfo").textContent = items.length+" favourite"+(items.length===1?"":"s"); }
+  else if (tab==="recent") items = recentView || recent;
   else items = results.filter(s=>!hidden[s.id]);
   $("#clearHidden").hidden = !Object.keys(hidden).length;
   if (loading) { list.innerHTML = `<div class="empty"><span class="spin"></span>Loading stations…</div>`; return; }
-  if (!items.length) { list.innerHTML = `<div class="empty">${tab==="fav"?"No favourites yet. Click ★ on any station.":tab==="recent"?"Nothing played yet.":"No stations found. Try another style or country."}</div>`; return; }
+  if (!items.length) { list.innerHTML = `<div class="empty">${tab==="fav"?"No favourites yet. Click ★ on any station.":tab==="recent"?"Nothing played yet.":"No stations found. Try another style, country or search."}</div>`; return; }
   const grid=document.createElement("div"); grid.className="grid"; list.appendChild(grid);
   items.slice(0, tab==="browse"?shown:9999).forEach(s=>grid.appendChild(card(s)));
   if (tab==="browse" && items.length>shown) { const b=document.createElement("button"); b.className="more"; b.textContent=`Show more (${items.length-shown} left)`; b.onclick=()=>{shown+=PAGE;render();}; list.appendChild(b); }
@@ -360,80 +453,205 @@ async function load(){
   } catch(e){ if (id!==reqId) return; loading=false; results=[]; render(); list.innerHTML=`<div class="empty">Could not reach the station database (${esc(e.message)}). Check your connection and try again.</div>`; }
 }
 
+/* ---------- favourites ---------- */
+function saveFavs(){ save("favs2",favs); }
+function toggleFav(s){
+  if (favs[s.id]) { const prev=Object.assign({},favs); delete favs[s.id]; save("favs2_prev",prev); $("#favRestore").hidden=false; }
+  else favs[s.id]=s;
+  saveFavs();
+  if (tab==="fav") render();
+  else document.querySelectorAll(".card").forEach(c=>{ if (c.dataset.id===s.id) c.querySelector(".fav").classList.toggle("on",!!favs[s.id]); });
+  mark();
+}
+function favText(){ return JSON.stringify({app:"EuroRadio",exported:new Date().toISOString(),favourites:Object.values(favs)},null,1); }
+function importFavs(text){
+  let obj; try { obj=JSON.parse(text); } catch { flashMsg("That file is not favourites JSON."); return 0; }
+  const list = Array.isArray(obj) ? obj : Array.isArray(obj.favourites) ? obj.favourites : Object.values(obj);
+  let n=0; for (const st of list) { if (st && st.id && st.url && st.name && !favs[st.id]) { favs[st.id]=st; n++; } }
+  if (n) saveFavs(); render(); flashMsg(n ? `Imported ${n} favourite${n===1?"":"s"}.` : "Nothing new to import."); return n;
+}
+function flashMsg(m){ $("#favInfo").textContent=m; }
+function flash(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(flash._t); flash._t=setTimeout(()=>t.classList.remove("show"),1800); }
+
 /* ---------- player ---------- */
-function toggleFav(s){ favs[s.id] ? delete favs[s.id] : favs[s.id]=s; save("favs2",favs); render(); }
+let retries=0, retryT=0, lastProgress=0;
+const isHttpOnly = s => SECURE && /^http:/i.test(s.url);
+const playable = s => !!s && !hidden[s.id] && !failed.has(s.id) && !isHttpOnly(s);
+function tabList(){ return tab==="lv" ? CURATED_LV : tab==="fav" ? Object.values(favs) : tab==="recent" ? (recentView||recent) : results; }
+
+// Update highlight, equaliser and player buttons in place (no list rebuild, so logos do not flicker).
+function mark(){
+  const playing = !!cur && wantPlay && !audio.paused;
+  document.querySelectorAll(".card").forEach(c=>{
+    const on = !!cur && c.dataset.id===cur.id;
+    c.classList.toggle("active",on);
+    c.classList.toggle("failed",failed.has(c.dataset.id));
+    const eq = c.querySelector(".eq");
+    if (on && playing && !eq) c.querySelector(".name").insertAdjacentHTML("beforeend",'<span class="eq"><i></i><i></i><i></i></span>');
+    else if (eq && !(on && playing)) eq.remove();
+  });
+  const fn=$("#favNow"); fn.disabled=!cur; fn.classList.toggle("on", !!cur && !!favs[cur.id]);
+  $("#share").disabled=!cur;
+}
+function setNow(s){
+  nowT.textContent=s.name; site.hidden=!s.homepage; site.href=s.homepage||"#"; playBtn.disabled=false;
+  const L=$("#nowLogo"), okIcon = s.favicon && !(SECURE && /^http:/i.test(s.favicon));
+  L.style.background=colorFor(s.name);
+  L.innerHTML=(okIcon?`<img src="${esc(s.favicon)}" alt="" onerror="this.remove()">`:"")+`<span>${esc(initials(s.name))}</span>`;
+  const im=L.querySelector("img"); if (im) im.onload=()=>{ const sp=L.querySelector("span"); if (sp) sp.remove(); };
+  L.hidden=false;
+}
+function remember(s){
+  recent = [s, ...recent.filter(x=>x.id!==s.id)].slice(0,30); save("recent",recent);
+  if (!s.curated) fetch("https://"+host()+"/json/url/"+s.id).catch(()=>{});      // counts the listen in the public database
+}
+function connect(){
+  clearTimeout(retryT); lastProgress=Date.now();
+  audio.src=cur.url;
+  const pr=audio.play();
+  if (pr) pr.catch(err=>{
+    if (err.name==="AbortError") return;                                           // superseded by a newer station
+    if (err.name==="NotAllowedError") { wantPlay=false; playBtn.textContent="▶"; nowS.textContent="Press play to start"; nowS.className="s"; mark(); }
+  });
+}
 function play(s){
   if (cur && cur.id===s.id) { toggle(); return; }
-  if (SECURE && /^http:/i.test(s.url)) { nowT.textContent = s.name; nowS.textContent = "This station only has a plain-http stream, which browsers block on a secure page. Open the downloaded file instead to play it."; nowS.className="s err"; return; }
-  cur = s; wantPlay=true;
-  nowT.textContent = s.name; nowS.textContent="Connecting…"; nowS.className="s";
-  site.hidden=!s.homepage; site.href=s.homepage||"#";
+  if (isHttpOnly(s)) {       // a secure page cannot play plain-http audio, so hand it to a new tab
+    window.open(s.url, "_blank", "noopener"); remember(s);
+    flash("Opened in a new tab – this station only streams over plain http");
+    return;
+  }
+  cur=s; wantPlay=true; retries=0;
+  setNow(s); nowS.textContent="Connecting…"; nowS.className="s";
   document.title = s.name+" · My Radio";
-  audio.src = s.url; audio.play().catch(err=>{ if (err.name==="AbortError") return; nowS.textContent="Could not play: "+err.message; nowS.className="s err"; });
-  playBtn.disabled=false; playBtn.textContent="⏸";
-  recent = [s, ...recent.filter(x=>x.id!==s.id)].slice(0,30); save("recent",recent); save("last",s);
-  if (!s.curated) fetch("https://"+HOSTS[hostIdx]+"/json/url/"+s.id).catch(()=>{});
-  render();
+  playBtn.textContent="⏸";
+  connect(); save("last",s); mark();
 }
 function toggle(){
   if (!cur) return;
-  if (audio.paused) { wantPlay=true; audio.src=cur.url; audio.play().catch(()=>{}); playBtn.textContent="⏸"; nowS.textContent="Connecting…"; nowS.className="s"; }
-  else { wantPlay=false; audio.pause(); audio.removeAttribute("src"); audio.load(); playBtn.textContent="▶"; nowS.textContent="Stopped"; }
-  render();
+  if (!wantPlay) { wantPlay=true; retries=0; playBtn.textContent="⏸"; nowS.textContent="Connecting…"; nowS.className="s"; connect(); }
+  else { wantPlay=false; clearTimeout(retryT); audio.pause(); audio.removeAttribute("src"); audio.load(); playBtn.textContent="▶"; nowS.textContent="Stopped"; nowS.className="s"; }
+  mark();
 }
-/* ---------- selection modes ---------- */
+// A live stream that errors, ends or stops delivering audio is reconnected twice before it is marked as not responding.
+function streamTrouble(){
+  if (!wantPlay || !cur) return;
+  if (retries<2) {
+    retries++; nowS.textContent=`Reconnecting… (${retries}/2)`; nowS.className="s";
+    clearTimeout(retryT); retryT=setTimeout(()=>{ if (wantPlay) connect(); }, 1500*retries);
+  } else {
+    failed.add(cur.id); wantPlay=false; playBtn.textContent="▶";
+    nowS.textContent="This station is not responding. Try another one, or press ✕ on its card to hide it."; nowS.className="s err";
+    mark();
+  }
+}
+/* ---------- selection modes (replaces the plain next/previous of Euro Radio) ---------- */
 let mode = store("mode","list");
 const groupOf = s => s.curated ? s.group : (s.cc || "?");
 function pool(kind){
-  let list = kind==="fav" ? Object.values(favs)
-           : tab==="lv" ? CURATED_LV : tab==="fav" ? Object.values(favs) : tab==="recent" ? recent : results;
-  list = list.filter(s=>!hidden[s.id] && !(SECURE && /^http:/i.test(s.url)));
+  let list = (kind==="fav" ? Object.values(favs) : tabList()).filter(playable);
   if (kind==="group" && cur) list = list.filter(s=>groupOf(s)===groupOf(cur));
   return list;
 }
 function pick(m, d){
   const list = (m==="group"||m==="randomGroup") ? pool("group") : m==="randomFav" ? pool("fav") : pool("list");
-  if (!list.length) { nowS.textContent = m==="randomFav" ? "No favourites yet – star some stations first." : "Nothing to pick from in this list."; nowS.className="s err"; return; }
+  if (!list.length) { flash(m==="randomFav" ? "No favourites yet – star some stations first" : "Nothing to pick from in this list"); return; }
   let s;
   if (m.startsWith("random")) { const cand = (cur && list.length>1) ? list.filter(x=>x.id!==cur.id) : list; s = cand[Math.floor(Math.random()*cand.length)]; }
-  else { const pos = cur ? list.findIndex(x=>x.id===cur.id) : -1; s = list[(pos+d+list.length)%list.length]; }
-  if (s) play(s);
+  else { const pos = cur ? list.findIndex(x=>x.id===cur.id) : -1; s = pos<0 ? (d>0 ? list[0] : list[list.length-1]) : list[(pos+d+list.length)%list.length]; }
+  if (s && !(cur && s.id===cur.id)) play(s);
 }
 function step(d){ pick(mode, d); }
 function randomStep(){ pick(mode==="list" ? "random" : mode==="group" ? "randomGroup" : mode, 1); }
-function flash(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(flash._t); flash._t=setTimeout(()=>t.classList.remove("show"),1100); }
+/* NAV-END */
 function subline(s){ return s.curated ? s.tags : [flag(s.cc)+" "+cname(s.cc), s.codec&&s.bitrate?`${s.codec} ${s.bitrate}k`:"", s.tags.split(",").slice(0,4).join(", ")].filter(Boolean).join(" · "); }
-audio.addEventListener("playing",()=>{ nowS.textContent="Live · "+subline(cur); nowS.className="s"; playBtn.textContent="⏸"; render(); });
-audio.addEventListener("waiting",()=>{ nowS.textContent="Buffering…"; });
-audio.addEventListener("stalled",()=>{ if (wantPlay) nowS.textContent="Reconnecting…"; });
-audio.addEventListener("error",()=>{ if (!wantPlay) return; nowS.textContent="Stream failed (offline, or an http stream blocked by the browser). Press ✕ on the card to hide it."; nowS.className="s err"; playBtn.textContent="▶"; render(); });
-audio.addEventListener("ended",()=>{ if (wantPlay) { audio.src=cur.url; audio.play().catch(()=>{}); } });
+let heard=null;
+audio.addEventListener("playing",()=>{ retries=0; lastProgress=Date.now(); if (cur) { failed.delete(cur.id); if (heard!==cur.id) { heard=cur.id; remember(cur); } } nowS.textContent="Live · "+subline(cur); nowS.className="s"; playBtn.textContent="⏸"; mark(); });
+audio.addEventListener("timeupdate",()=>{ lastProgress=Date.now(); });
+audio.addEventListener("waiting",()=>{ if (wantPlay && !retries) nowS.textContent="Buffering…"; });
+audio.addEventListener("error",streamTrouble);
+audio.addEventListener("ended",streamTrouble);
+audio.addEventListener("pause",()=>{      // paused from outside the page (headphones unplugged, another app, lock-screen button)
+  setTimeout(()=>{ if (wantPlay && audio.paused && !audio.error && !audio.ended && audio.readyState>=2 && !retries) { wantPlay=false; playBtn.textContent="▶"; nowS.textContent="Paused"; nowS.className="s"; mark(); } }, 400);
+});
+setInterval(()=>{ if (wantPlay && cur && lastProgress && Date.now()-lastProgress>15000) { lastProgress=Date.now(); streamTrouble(); } }, 5000);
+
+/* ---------- sleep timer ---------- */
+const sleepSel=$("#sleep"); let sleepAt=0, sleepTick=0;
+[...sleepSel.options].forEach(o=>o.dataset.l=o.textContent);
+function setSleep(min){
+  clearInterval(sleepTick); sleepAt = min ? Date.now()+min*60e3 : 0;
+  [...sleepSel.options].forEach(o=>o.textContent=o.dataset.l);
+  if (!min) { sleepSel.value="0"; return; }
+  flash("Playback will stop in "+min+" minutes");
+  sleepTick=setInterval(()=>{
+    const left=sleepAt-Date.now();
+    if (left<=0) { setSleep(0); if (wantPlay) toggle(); nowS.textContent="Stopped by the sleep timer"; return; }
+    const o=sleepSel.selectedOptions[0]; if (o && o.value!=="0") o.textContent="Stops in "+Math.ceil(left/60e3)+" min";
+  }, 5000);
+}
+sleepSel.onchange=()=>{ setSleep(+sleepSel.value); sleepSel.blur(); };
 
 /* ---------- wiring ---------- */
 playBtn.onclick=toggle;
+$("#prev").onclick=()=>step(-1);
+$("#next").onclick=()=>step(1);
+$("#rnd").onclick=()=>randomStep();
+$("#favNow").onclick=()=>{ if (cur) { toggleFav(cur); flash(favs[cur.id] ? "Added to favourites" : "Removed from favourites"); } };
+$("#share").onclick=async()=>{
+  if (!cur) return;
+  const url = HOME+"?station="+encodeURIComponent(cur.id);
+  try { if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({title:cur.name, text:"Listen to "+cur.name+" on Euro Radio", url}); return; } }
+  catch(e){ if (e.name==="AbortError") return; }
+  try { await navigator.clipboard.writeText(url); flash("Link to this station copied"); } catch { prompt("Copy this link:", url); }
+};
+document.querySelector("footer").addEventListener("click",e=>{ const b=e.target.closest("button"); if (b) b.blur(); });   // keep Space and arrows for the shortcuts
 vol.oninput=()=>{ audio.volume=+vol.value; volv.textContent=Math.round(vol.value*100)+"%"; save("vol",+vol.value); };
-q.addEventListener("keydown",e=>{ if (e.key==="Enter") load(); });
-q.addEventListener("search",load);
+vol.addEventListener("change",()=>vol.blur());
+let qT=0;
+q.addEventListener("input",()=>{ clearTimeout(qT); const v=q.value.trim(); if (v.length===1) return; qT=setTimeout(load,450); });
+q.addEventListener("keydown",e=>{ if (e.key==="Enter") { clearTimeout(qT); load(); } });
 sortSel.onchange=()=>{ save("sort",sortSel.value); load(); };
 $("#clearHidden").onclick=()=>{ hidden={}; save("hidden",hidden); render(); };
-document.querySelectorAll("nav .tab").forEach(t=>t.onclick=()=>{ tab=t.dataset.t; save("tab",tab); chips(); load(); });
+$("#favExport").onclick=()=>{
+  const blob=new Blob([favText()],{type:"application/json"}); const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="euroradio-favourites.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  flashMsg(`Saved ${Object.keys(favs).length} favourites to a file.`);
+};
+$("#favImport").onclick=()=>$("#favFile").click();
+$("#favFile").onchange=e=>{ const f=e.target.files[0]; if (!f) return; f.text().then(importFavs); e.target.value=""; };
+$("#favRestore").onclick=()=>{ const prev=store("favs2_prev",null); if (!prev) return; let n=0; for (const k in prev) if (!favs[k]) { favs[k]=prev[k]; n++; } saveFavs(); render(); flashMsg(`Restored ${n} favourite${n===1?"":"s"}.`); };
+(()=>{ const imp=new URLSearchParams(location.search).get("import"); if (!imp) return;
+  try { const txt=decodeURIComponent(escape(atob(imp.replace(/-/g,"+").replace(/_/g,"/")))); tab="fav"; save("tab",tab); importFavs(txt); history.replaceState(null,"",location.pathname); } catch {} })();
+function openTab(t){ tab=t; save("tab",tab); recentView = tab==="recent" ? recent.slice() : null; chips(); load(); }
+document.querySelectorAll("nav .tab").forEach(t=>t.onclick=()=>openTab(t.dataset.t));
 document.addEventListener("keydown",e=>{
-  if (e.target===q || e.target===sortSel) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;                                              // leave browser shortcuts alone
+  const el=e.target;
+  if (el.matches && el.matches("input:not([type=range]),select,textarea,button,a")) return;    // typing, or a focused control
+  const onSlider = el.matches && el.matches("input[type=range]");
   if (e.code==="Space"){ e.preventDefault(); toggle(); }
+  else if (onSlider) return;                                                                    // arrows adjust the slider itself
   else if (e.key==="ArrowUp"){ e.preventDefault(); vol.value=Math.min(1,+vol.value+.05); vol.oninput(); }
   else if (e.key==="ArrowDown"){ e.preventDefault(); vol.value=Math.max(0,+vol.value-.05); vol.oninput(); }
   else if (e.key==="ArrowRight") step(1);
   else if (e.key==="ArrowLeft") step(-1);
-  else if (e.key==="r" || e.key==="R") { randomStep(); flash("🎲 Random"); }
-  else if (e.key==="Escape") $("#help").hidden = true;
+  else if (e.key==="r" || e.key==="R") randomStep();
+  else if ((e.key==="f" || e.key==="F") && cur) $("#favNow").onclick();
 });
-
+if ("mediaSession" in navigator) {
+  navigator.mediaSession.setActionHandler("play",()=>{ if (!wantPlay) toggle(); });
+  navigator.mediaSession.setActionHandler("pause",()=>{ if (wantPlay) toggle(); });
+  navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));
+  navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1));
+  audio.addEventListener("play",()=>{ if (cur) navigator.mediaSession.metadata = new MediaMetadata({title:cur.name, artist:"My Radio", album:cur.curated?cur.tags:cname(cur.cc)}); });
+}
 /* ---------- mode + buttons ---------- */
 const modeSel=$("#mode"); modeSel.value=mode; modeSel.onchange=()=>{ mode=modeSel.value; save("mode",mode); };
-$("#rnd").onclick=()=>{ randomStep(); flash("🎲 Random"); };
 $("#helpBtn").onclick=()=>{ $("#help").hidden=false; };
 $("#helpClose").onclick=()=>{ $("#help").hidden=true; };
 $("#help").addEventListener("click",e=>{ if (e.target.id==="help") e.target.hidden=true; });
+document.addEventListener("keydown",e=>{ if (e.key==="Escape") $("#help").hidden=true; });
 
 /* ---------- touch swipes on the player bar ---------- */
 (()=>{
@@ -522,7 +740,7 @@ function camLoop(){
   if (name && still && ["Open_Palm","Closed_Fist","Thumb_Up"].includes(name)) {
     if (cam.hold!==name) { cam.hold=name; cam.holdT=now; return; }
     if (now-cam.holdT>=900) {
-      if (name==="Open_Palm") { toggle(); flash(audio.paused?"✋ Pause":"✋ Play"); }
+      if (name==="Open_Palm") { toggle(); flash(wantPlay?"✋ Play":"✋ Pause"); }
       else if (name==="Closed_Fist") { randomStep(); flash("✊ Random"); }
       else if (name==="Thumb_Up" && cur) { toggleFav(cur); flash(favs[cur.id]?"👍 Favourited":"👍 Unfavourited"); }
       cam.cool=now+1600; cam.hold=null;
@@ -531,16 +749,26 @@ function camLoop(){
 }
 $("#camBtn").onclick=toggleCamera;
 document.addEventListener("visibilitychange",()=>{ if (document.hidden && cam) { stopCamera(); } });
-if ("mediaSession" in navigator) {
-  navigator.mediaSession.setActionHandler("play",toggle);
-  navigator.mediaSession.setActionHandler("pause",toggle);
-  navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));
-  navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1));
-  audio.addEventListener("play",()=>{ if (cur) navigator.mediaSession.metadata = new MediaMetadata({title:cur.name, artist:"My Radio", album:cur.curated?cur.tags:cname(cur.cc)}); });
-}
+
+
+/* ---------- start ---------- */
 const last = store("last",null);
-if (last) { cur=last; nowT.textContent=last.name; nowS.textContent="Press play to resume"; playBtn.disabled=false; site.hidden=!last.homepage; site.href=last.homepage||"#"; }
-loadCountries().then(()=>{ if (cc!=="ALL" && !COUNTRY_COUNTS[cc]) { cc="ALL"; } if (!REGIONS.some(r=>r[0]===region)) region="EU"; chips(); load(); });
+if (last && last.url && last.name) { cur=last; setNow(last); nowS.textContent="Press play to resume"; }
+if (tab==="recent") recentView = recent.slice();
+const countriesFresh = countriesFromCache();
+if (!REGIONS.some(r=>r[0]===region)) region="EU";
+chips(); load(); mark();
+if (!countriesFresh) refreshCountries().then(ok=>{ if (!ok) return; if (cc!=="ALL" && !COUNTRY_COUNTS[cc]) { cc="ALL"; save("cc",cc); chips(); load(); } else chips(); });
+// A shared link (?station=…) opens with that station ready in the player.
+(async()=>{
+  const id=new URLSearchParams(location.search).get("station"); if (!id) return;
+  history.replaceState(null,"",location.pathname);
+  let s=CURATED_LV.find(x=>x.id===id);
+  if (!s && /^[0-9a-f-]{36}$/i.test(id)) { try { s=(await api("/json/stations/byuuid/"+id,false))[0]; } catch {} }
+  if (!s) { flash("That shared station could not be found"); return; }
+  if (wantPlay) return;
+  cur=s; setNow(s); nowS.textContent="Shared station – press play"; nowS.className="s"; mark(); flash("Shared station: "+s.name);
+})();
 </script>
 </body>
 </html>
