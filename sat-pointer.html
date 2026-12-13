@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sat pointer</title>
+<meta name="theme-color" content="#0b1622">
+<style>
+:root{--bg:#0b1622;--card:#132233;--line:#24384d;--ink:#e8f1f8;--mute:#8fa8bd;--acc:#ff7a3d;--ok:#3ddc84;--sky:#5ab4ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 24px)}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+#chips button{flex:none;text-align:left;line-height:1.2;padding:8px 12px}
+#chips button small{display:block;color:var(--mute);font-size:12px}
+#chips button.on{border-color:var(--acc);background:#2a1e18}
+</style>
+<header><h1>Sat pointer</h1><span class="mute" id="loc">Middelburg</span></header>
+<div id="chips"></div>
+
+<style>
+#status{margin:8px 0;font-size:15px}
+#wrap{position:relative;max-width:440px;margin:0 auto}
+#sky{width:100%;aspect-ratio:1;display:block}
+#guide{text-align:center;margin:6px 0 10px}
+#g1{font-size:30px;font-weight:700;line-height:1.15}
+#g2{font-size:22px;font-weight:600;color:var(--mute)}
+#guide.ok #g1{color:var(--ok)}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.read .card b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.read .t{border-color:var(--acc)}.read .p{border-color:var(--sky)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.row button{flex:1 1 140px}
+button.prim{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:700}
+button.sel{border-color:var(--sky);background:#13304a}
+</style>
+<div id="status" class="card">Loading orbits…</div>
+<div id="wrap"><canvas id="sky"></canvas></div>
+<div id="guide"><div id="g1">Tap “Start compass”</div><div id="g2">&nbsp;</div></div>
+<div class="read">
+ <div class="card t"><span class="mute">Target az / el</span><b id="tv">–</b></div>
+ <div class="card p"><span class="mute">Phone az / el</span><b id="pv">–</b></div>
+</div>
+<div class="row">
+ <button class="prim" id="start">Start compass</button>
+</div>
+<div class="row" id="calrow" hidden>
+ <label style="flex:1 1 120px">Known bearing °<input id="calaz" type="number" value="0" inputmode="decimal"></label>
+ <button id="cal" hidden style="align-self:end">Set heading</button>
+</div>
+<p class="mute" id="diag"></p>
+<div class="row">
+ <button id="mTop">Top edge = antenna axis</button>
+ <button id="mCam">Back camera = antenna axis</button>
+</div>
+<p class="mute" id="hint">Lay the phone along the boom or dish axis, top edge pointing at the target. Keep it 30 cm or more away from steel (a dish or mast) or the compass will be off. Wave the phone in a figure 8 to calibrate first.</p>
+
+<style>
+#passes{list-style:none;margin:0;padding:0}
+#passes li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#passes li:first-child{border-top:0}
+#passes .hi{color:var(--acc);font-weight:700}
+h2{font-size:18px;margin:18px 0 8px}
+</style>
+<h2 id="ph">Next passes</h2>
+<div class="card"><ul id="passes"><li class="mute">–</li></ul></div>
+
+<style>
+details{margin-top:18px}
+summary{font-size:18px;font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+input{width:100%;font-size:16px}
+#msg{min-height:1.4em}
+</style>
+<details class="card" id="set">
+<summary>Settings</summary>
+<div class="grid">
+ <label>Latitude °<input id="lat" type="number" step="0.0001" inputmode="decimal"></label>
+ <label>Longitude °<input id="lon" type="number" step="0.0001" inputmode="decimal"></label>
+ <label>Magnetic declination ° (E +)<input id="decl" type="number" step="0.1" inputmode="decimal"></label>
+ <label>On-target tolerance °<input id="tol" type="number" step="0.5" min="0.5" inputmode="decimal"></label>
+ <label>Manual target az °<input id="maz" type="number" step="0.1" inputmode="decimal"></label>
+ <label>Manual target el °<input id="mel" type="number" step="0.1" inputmode="decimal"></label>
+</div>
+<div class="row">
+ <button id="gps">Use GPS location</button>
+ <button id="upd">Update orbits (internet)</button>
+</div>
+<p class="mute" id="msg"></p>
+<p class="mute" id="ages"></p>
+<p class="mute">Declination around +2.4° in Zeeland. Built-in orbits are from SatNOGS, 13 Dec 2026; update them every week or two for accurate pass times.</p>
+</details>
+
+<script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
+<script>
+{
+const D=Math.PI/180;
+const SATS=[
+ {id:'elektro',name:'Elektro-L3',sub:'1691 MHz · geo 14.5°W',geo:-14.5},
+ {id:'m24',name:'Meteor-M N2-4',sub:'137.9 LRPT · 1700',cat:59051,tle:['1 59051U 24039A   26347.55444809  .00000002  00000-0  20853-4 0  9993','2 59051  98.7288 304.8219 0007449  19.3496 340.7963 14.22446080144762']},
+ {id:'m23',name:'Meteor-M N2-3',sub:'137.9 LRPT · 1700',cat:57166,tle:['1 57166U 23091A   26346.49368156 -.00000001  00000-0  18177-4 0  9993','2 57166  98.5855  37.5993 0004258  27.2708 332.8694 14.24058462179893']},
+ {id:'mb',name:'Metop-B',sub:'1701.3 AHRPT',cat:38771,tle:['1 38771U 12049A   26347.47304885  .00000071  00000-0  52072-4 0  9991','2 38771  98.6269  35.1731 0002521 162.7904 197.3360 14.21479981738730']},
+ {id:'mc',name:'Metop-C',sub:'1701.3 AHRPT',cat:43689,tle:['1 43689U 18087A   26344.32012244  .00000100  00000-0  65966-4 0  9998','2 43689  98.7209  41.2843 0001737  89.8352 270.3025 14.21480091419858']},
+ {id:'f3d',name:'FengYun-3D',sub:'1704.5 AHRPT',cat:43010,tle:['1 43010U 17072A   26307.61574538 -.00000081  00000-0 -16312-4 0  9990','2 43010  99.0332 284.6857 0002122  38.5261 321.6065 14.19764742464774']},
+ {id:'f3f',name:'FengYun-3F',sub:'AHRPT',cat:57490,tle:['1 57490U 23111A   26334.27099036  .00000010  00000-0  24923-4 0  9992','2 57490  98.6664  41.0257 0000905  76.0455 284.0822 14.19962105172437']},
+ {id:'man',name:'Manual',sub:'set az / el'}
+];
+const DEF={lat:51.4988,lon:3.6136,h:5,decl:2.4,tol:3,mode:'top',sel:'elektro',maz:203,mel:29,tles:{},loc:'Middelburg'};
+let S=Object.assign({},DEF);
+try{Object.assign(S,JSON.parse(localStorage.getItem('satpointer')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('satpointer',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const hm=t=>pad(t.getHours())+':'+pad(t.getMinutes());
+const card=a=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.floor(((a+11.25)%360)/22.5)];
+const lib=typeof satellite!=='undefined';
+
+function buildRecs(){for(const s of SATS){if(!s.cat||!lib)continue;const t=S.tles[s.cat]||s.tle;try{s.rec=satellite.twoline2satrec(t[0],t[1])}catch(e){s.rec=null}}}
+
+function ecefOf(lat,lon,h){const a=6378.137,f=1/298.257223563,e2=f*(2-f),s=Math.sin(lat*D),c=Math.cos(lat*D),N=a/Math.sqrt(1-e2*s*s);return[(N+h)*c*Math.cos(lon*D),(N+h)*c*Math.sin(lon*D),(N*(1-e2)+h)*s]}
+function look(p){const o=ecefOf(S.lat,S.lon,S.h/1000),dx=p[0]-o[0],dy=p[1]-o[1],dz=p[2]-o[2],la=S.lat*D,lo=S.lon*D;
+ const e=-Math.sin(lo)*dx+Math.cos(lo)*dy;
+ const n=-Math.sin(la)*Math.cos(lo)*dx-Math.sin(la)*Math.sin(lo)*dy+Math.cos(la)*dz;
+ const u=Math.cos(la)*Math.cos(lo)*dx+Math.cos(la)*Math.sin(lo)*dy+Math.sin(la)*dz;
+ return{az:(Math.atan2(e,n)/D+360)%360,el:Math.atan2(u,Math.hypot(e,n))/D}}
+function satLook(s,t){
+ if(s.geo!==undefined){const r=42164;return look([r*Math.cos(s.geo*D),r*Math.sin(s.geo*D),0])}
+ if(!s.rec)return null;const pv=satellite.propagate(s.rec,t);if(!pv||!pv.position)return null;
+ const e=satellite.eciToEcf(pv.position,satellite.gstime(t));return look([e.x,e.y,e.z])}
+function passes(s,from,hours){const out=[];let cur=null;
+ for(let k=0;k<=hours*120;k++){const t=new Date(from.getTime()+k*30000),l=satLook(s,t);if(!l)continue;const up=l.el>0;
+  if(up&&!cur)cur={aos:t,aosAz:l.az,max:l.el,maxAz:l.az,maxT:t,track:[],live:k===0};
+  if(cur){cur.track.push(l);if(l.el>cur.max){cur.max=l.el;cur.maxAz=l.az;cur.maxT=t}
+   if(!up){cur.los=t;cur.losAz=l.az;out.push(cur);cur=null}}}
+ return out.filter(p=>p.max>=5)}
+
+let sel=SATS.find(s=>s.id===S.sel)||SATS[0],pcache={id:null,t:0,list:[]},target=null,track=null;
+function renderChips(){$('chips').innerHTML=SATS.map(s=>`<button data-id="${s.id}" class="${s.id===sel.id?'on':''}">${s.name}<small>${s.sub}</small></button>`).join('')}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=SATS.find(s=>s.id===b.dataset.id);S.sel=sel.id;save();pcache.id=null;renderChips();tick()});
+
+function getPasses(){const now=Date.now();if(pcache.id!==sel.id||now-pcache.t>120000){pcache={id:sel.id,t:now,list:sel.rec?passes(sel,new Date(),36):[]}}return pcache.list}
+function dur(ms){const m=Math.round(ms/60000);return m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'}
+
+function tick(){
+ const now=new Date();track=null;let st='';
+ if(sel.id==='man'){target={az:+S.maz,el:+S.mel};st=`Manual target ${target.az.toFixed(1)}° / ${target.el.toFixed(1)}°. Set it in Settings.`;$('passes').innerHTML='<li class="mute">No passes for a manual target</li>'}
+ else if(sel.geo!==undefined){target=satLook(sel,now);st=`<b>${sel.name}</b> is geostationary: point once at azimuth ${target.az.toFixed(1)}° (${card(target.az)}), elevation ${target.el.toFixed(1)}°, and leave the dish fixed.`;$('passes').innerHTML='<li class="mute">Always visible, no passes</li>'}
+ else if(!sel.rec){target=null;st='Orbit library did not load. Check the internet connection and reload.'}
+ else{
+  const l=satLook(sel,now),ps=getPasses();
+  const cur=ps.find(p=>p.aos<=now&&p.los>now),nxt=ps.find(p=>p.aos>now);
+  if(l&&l.el>0){target=l;const p=cur;track=p?p.track:null;
+   st=`<b>${sel.name}</b> is up now, elevation ${l.el.toFixed(0)}°.`+(p?` Max ${p.max.toFixed(0)}° at ${hm(p.maxT)}, sets ${card(p.losAz)} in ${dur(p.los-now)}.`:'')}
+  else if(nxt){target={az:nxt.aosAz,el:0};track=nxt.track;
+   st=`<b>${sel.name}</b> is below the horizon. Next pass ${hm(nxt.aos)} (in ${dur(nxt.aos-now)}), max ${nxt.max.toFixed(0)}° ${card(nxt.maxAz)}. Pointing at its rise point, ${card(nxt.aosAz)}.`}
+  else{target=null;st=`No pass of ${sel.name} found in the next 36 hours.`}
+  $('passes').innerHTML=ps.slice(0,8).map(p=>`<li><span>${p.aos<=now?'Now':hm(p.aos)}–${hm(p.los)}${p.aos.getDate()!==now.getDate()?' <span class="mute">+1d</span>':''}</span><span>${card(p.aosAz)} → ${card(p.losAz)}</span><span class="${p.max>=40?'hi':''}">${p.max.toFixed(0)}°</span></li>`).join('')||'<li class="mute">No passes in 36 h</li>'}
+ $('status').innerHTML=st;
+ $('tv').textContent=target?`${target.az.toFixed(0)}° / ${target.el.toFixed(0)}°`:'–';
+ guide();draw();
+}
+
+let ph=null,sx=0,sy=0,got=false,lastVib=0;
+function rot(a,b,g){a*=D;b*=D;g*=D;const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
+ return[[ca*cg-sa*sb*sg,-sa*cb,ca*sg+sa*sb*cg],[sa*cg+ca*sb*sg,ca*cb,sa*sg-ca*sb*cg],[-cb*sg,sb,cb*cg]]}
+let absSeen=false,relOnly=false,lastRaw=null;
+function onOri(e,isAbs){
+ let a=e.alpha;const b=e.beta,g=e.gamma;
+ if(a==null||b==null)return;
+ if(e.webkitCompassHeading!=null){a=360-e.webkitCompassHeading;absSeen=true}
+ else if(isAbs||e.absolute){absSeen=true}
+ else{if(absSeen)return;relOnly=true;a=a-(+S.off||0)}
+ if(absSeen&&relOnly&&(isAbs||e.absolute))relOnly=false;
+ lastRaw={a:e.alpha,b,g};got=true;
+ const R=rot(a,b,g||0),v=S.mode==='top'?[R[0][1],R[1][1],R[2][1]]:[-R[0][2],-R[1][2],-R[2][2]];
+ const az=Math.atan2(v[0],v[1]),el=Math.asin(Math.max(-1,Math.min(1,v[2])))/D;
+ sx=sx*0.8+Math.sin(az)*0.2;sy=sy*0.8+Math.cos(az)*0.2;
+ const azs=((Math.atan2(sx,sy)/D+(+S.decl))%360+360)%360;
+ ph=ph?{az:azs,el:ph.el*0.8+el*0.2}:{az:azs,el};
+ $('pv').textContent=`${ph.az.toFixed(0)}° / ${ph.el.toFixed(0)}°`;guide();draw()}
+function guide(){
+ const g=$('guide');
+ if(!target){$('g1').textContent='No target';$('g2').innerHTML='&nbsp;';g.className='';return}
+ if(!ph){return}
+ const daz=((target.az-ph.az+540)%360)-180,del=target.el-ph.el,tol=+S.tol||3;
+ const ok=Math.abs(daz)*Math.cos(target.el*D)<=tol&&Math.abs(del)<=tol;
+ g.className=ok?'ok':'';
+ if(ok){$('g1').textContent='On target';$('g2').textContent='Lock the antenna here';if(navigator.vibrate&&Date.now()-lastVib>1200){navigator.vibrate(80);lastVib=Date.now()}}
+ else{$('g1').textContent=Math.abs(daz)>tol?(daz>0?'Turn right ':'Turn left ')+Math.abs(daz).toFixed(0)+'°':'Direction OK';
+  $('g2').textContent=Math.abs(del)>tol?(del>0?'Tilt up ':'Tilt down ')+Math.abs(del).toFixed(0)+'°':'Elevation OK'}}
+
+async function start(){
+ try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){$('g1').textContent='Compass permission denied';return}}}catch(e){}
+ window.addEventListener('deviceorientationabsolute',e=>onOri(e,true));
+ window.addEventListener('deviceorientation',e=>onOri(e,false));
+ $('start').textContent='Compass running';$('g1').textContent='Move the phone…';
+ setTimeout(()=>{
+  if(!got){$('g1').textContent='No compass data';
+   $('g2').textContent=window.isSecureContext===false?'Page is not secure: open it from an https:// address':'Browser gives no sensor data: try Chrome, not a file viewer'}
+  else if(relOnly){$('diag').textContent='This browser gives only relative heading. Point the top edge at true north (or a landmark of known bearing) and tap "Set heading".';$('cal').hidden=false;$('calrow').hidden=false}
+  diag()},3000)}
+function diag(){$('diag').textContent=(relOnly?'Relative heading, calibrated offset '+(+S.off||0).toFixed(0)+'°. ':'')+`Secure context: ${window.isSecureContext?'yes':'no'} · absolute compass: ${absSeen?'yes':'no'} · sensor events: ${got?'yes':'no'}`}
+$('cal').addEventListener('click',()=>{if(!lastRaw)return;const want=parseFloat($('calaz').value)||0;
+ const R=rot(lastRaw.a,lastRaw.b,lastRaw.g||0),v=S.mode==='top'?[R[0][1],R[1][1],R[2][1]]:[-R[0][2],-R[1][2],-R[2][2]];
+ const raw=Math.atan2(v[0],v[1])/D;S.off=((want-(+S.decl)-raw)%360+360)%360;save();sx=0;sy=0;diag()});
+$('start').addEventListener('click',start);
+
+function setMode(m){S.mode=m;save();$('mTop').className=m==='top'?'sel':'';$('mCam').className=m==='cam'?'sel':'';
+ $('hint').textContent=m==='top'?'Lay the phone along the boom or dish axis, top edge pointing at the target. Keep it 30 cm or more away from steel (a dish or mast) or the compass will be off. Wave the phone in a figure 8 to calibrate first.':'Hold the phone upright with the back camera looking along the antenna axis. Keep it 30 cm or more away from steel or the compass will be off. Calibrate with a figure 8 first.'}
+$('mTop').addEventListener('click',()=>setMode('top'));$('mCam').addEventListener('click',()=>setMode('cam'));
+
+const cv=$('sky'),cx=cv.getContext('2d');
+function draw(){
+ const w=cv.clientWidth,dpr=Math.min(devicePixelRatio||1,3);if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(w*dpr)}
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,w);
+ const c=w/2,R=w/2-22,P=(az,el)=>{const r=R*(90-Math.max(el,0))/90;return[c+r*Math.sin(az*D),c-r*Math.cos(az*D)]};
+ cx.strokeStyle='#24384d';cx.lineWidth=1;cx.fillStyle='#0f1d2b';
+ cx.beginPath();cx.arc(c,c,R,0,7);cx.fill();
+ for(const e of[0,30,60]){cx.beginPath();cx.arc(c,c,R*(90-e)/90,0,7);cx.stroke()}
+ for(let a=0;a<360;a+=45){const[x,y]=P(a,0);cx.beginPath();cx.moveTo(c,c);cx.lineTo(x,y);cx.stroke()}
+ cx.fillStyle='#8fa8bd';cx.font='600 14px system-ui';cx.textAlign='center';cx.textBaseline='middle';
+ [['N',0],['E',90],['S',180],['W',270]].forEach(([t,a])=>{const r=R+12;cx.fillText(t,c+r*Math.sin(a*D),c-r*Math.cos(a*D))});
+ cx.font='12px system-ui';cx.fillText('30°',c+4,c-R*60/90+9);cx.fillText('60°',c+4,c-R*30/90+9);
+ if(track&&track.length>1){cx.strokeStyle='rgba(255,122,61,.45)';cx.lineWidth=3;cx.beginPath();track.forEach((l,i)=>{const[x,y]=P(l.az,l.el);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke()}
+ if(target&&ph){const[a,b]=P(target.az,target.el),[d,e]=P(ph.az,ph.el);cx.setLineDash([5,5]);cx.strokeStyle='#5ab4ff';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(d,e);cx.lineTo(a,b);cx.stroke();cx.setLineDash([])}
+ if(target){const[x,y]=P(target.az,target.el);cx.fillStyle='#ff7a3d';cx.beginPath();cx.arc(x,y,9,0,7);cx.fill();cx.strokeStyle='#ff7a3d';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,9+(+S.tol||3)*R/90,0,7);cx.stroke()}
+ if(ph){const[x,y]=P(ph.az,ph.el);cx.strokeStyle='#5ab4ff';cx.lineWidth=3;cx.beginPath();cx.moveTo(x-12,y);cx.lineTo(x+12,y);cx.moveTo(x,y-12);cx.lineTo(x,y+12);cx.stroke();cx.beginPath();cx.arc(x,y,6,0,7);cx.stroke()}
+}
+new ResizeObserver(draw).observe(cv);
+
+const fields=['lat','lon','decl','tol','maz','mel'];
+fields.forEach(f=>{$(f).value=S[f];$(f).addEventListener('change',()=>{const v=parseFloat($(f).value);if(!isNaN(v)){S[f]=v;if(f==='lat'||f==='lon')S.loc=`${S.lat.toFixed(3)}, ${S.lon.toFixed(3)}`;save();$('loc').textContent=S.loc;pcache.id=null;tick()}})});
+$('gps').addEventListener('click',()=>{if(!navigator.geolocation){$('msg').textContent='No GPS in this browser';return}$('msg').textContent='Getting location…';
+ navigator.geolocation.getCurrentPosition(p=>{S.lat=+p.coords.latitude.toFixed(5);S.lon=+p.coords.longitude.toFixed(5);S.h=p.coords.altitude||5;S.loc=`${S.lat.toFixed(3)}, ${S.lon.toFixed(3)}`;$('lat').value=S.lat;$('lon').value=S.lon;$('loc').textContent=S.loc;save();pcache.id=null;$('msg').textContent='Location set';tick()},
+ e=>{$('msg').textContent='Location failed: '+e.message},{enableHighAccuracy:true,timeout:15000})});
+$('upd').addEventListener('click',async()=>{$('msg').textContent='Downloading orbits…';let n=0;
+ for(const s of SATS){if(!s.cat)continue;try{const r=await fetch(`https://celestrak.org/NORAD/elements/gp.php?CATNR=${s.cat}&FORMAT=TLE`);const t=(await r.text()).trim().split(/\r?\n/).map(x=>x.trim());const l1=t.find(x=>x.startsWith('1 ')),l2=t.find(x=>x.startsWith('2 '));if(l1&&l2){S.tles[s.cat]=[l1,l2];n++}}catch(e){}}
+ save();buildRecs();pcache.id=null;ages();tick();$('msg').textContent=n?`Updated ${n} orbits`:'Update failed (no internet or blocked). Built-in orbits still used.'});
+function ages(){if(!lib){$('ages').textContent='';return}const jd=Date.now()/86400000+2440587.5;
+ $('ages').textContent='Orbit age: '+SATS.filter(s=>s.rec).map(s=>`${s.name} ${Math.round(jd-s.rec.jdsatepoch)} d`).join(' · ')}
+
+$('loc').textContent=S.loc;buildRecs();renderChips();setMode(S.mode);ages();tick();setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
